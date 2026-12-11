@@ -4,10 +4,6 @@
     {
       "source": "/news/:id",
       "destination": "/api/article?id=:id"
-    },
-    {
-      "source": "/news-sitemap.xml",
-      "destination": "/api/news-sitemap"
     }
   ]
 }
