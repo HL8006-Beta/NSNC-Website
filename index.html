@@ -3635,6 +3635,10 @@
                 result.push(formatted);
             }
         }
+        const STATE_TAG_KEYS = ['#nsw', '#vic', '#qld', '#wa', '#sa', '#tas', '#act', '#nt'];
+        if (result.some(t => STATE_TAG_KEYS.includes(t.toLowerCase()))) {
+            return result.filter(t => t.toLowerCase() !== '#australia');
+        }
         return result;
     };
 
@@ -6645,27 +6649,21 @@
         }
         if (/\b(melbourne|geelong|ballarat|bendigo|victoria)\b/i.test(text) || /\bVIC\b/.test(rawText)) {
             detected.add('#VIC');
-            detected.add('#Australia');
         }
         if (/\b(brisbane|gold coast|sunshine coast|townsville|cairns|toowoomba|queensland)\b/i.test(text) || /\bQLD\b/.test(rawText)) {
             detected.add('#QLD');
-            detected.add('#Australia');
         }
         if (/\b(perth|fremantle|bunbury|western australia)\b/i.test(text) || /\bWA\b/.test(rawText)) {
             detected.add('#WA');
-            detected.add('#Australia');
         }
         if (/\b(adelaide|south australia)\b/i.test(text) || /\bSA\b/.test(rawText)) {
             detected.add('#SA');
-            detected.add('#Australia');
         }
         if (/\b(canberra|parliament house|australian capital territory)\b/i.test(text) || /\bACT\b/.test(rawText)) {
             detected.add('#ACT');
-            detected.add('#Australia');
         }
         if (/\b(darwin|alice springs|northern territory|katherine|tennant creek)\b/i.test(text) || /\bNT\b/.test(rawText)) {
             detected.add('#NT');
-            detected.add('#Australia');
         }
         if (/\b(australia|australian|albanese|federal government)\b/i.test(text) && !detected.has('#NSW')) {
             detected.add('#Australia');
@@ -13592,7 +13590,7 @@
             const timer = setTimeout(() => {
                 const suggestions = generateHeadlineSuggestions(body, categories);
                 setHeadlineSuggestions(suggestions);
-                if (autoHeadlineEnabled && !headlineTouchedRef.current && !editingArticle && suggestions.length > 0) {
+                if (false) {
                     setHeadline(suggestions[0].text);
                     setHeadlineOptionIdx(0);
                 }
@@ -15803,24 +15801,6 @@
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="flex items-center gap-1">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setAutoHeadlineEnabled(v => !v)}
-                                                            style={{ ...bevelBtn, padding: '1px 6px', fontSize: '10px', color: autoHeadlineEnabled ? '#006400' : '#444444' }}
-                                                            title="Automatically fill headline while writing body when headline is blank"
-                                                        >
-                                                            {autoHeadlineEnabled ? '[Auto: ON]' : '[Auto: OFF]'}
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={handleGenerateHeadline}
-                                                            style={{ ...bevelBtn, padding: '1px 8px', fontSize: '10px', color: '#000080' }}
-                                                            title="Generate smart multi-angle headlines from the article body"
-                                                        >
-                                                            Generate Headlines ({headlineSuggestions.length || 'AI'})
-                                                        </button>
-                                                    </div>
                                                 </div>
                                                 <input
                                                     ref={headlineInputRef}
@@ -15835,42 +15815,6 @@
                                                     className="w-full"
                                                     style={sunkenInput}
                                                 />
-                                                {headlineSuggestions.length > 0 && (
-                                                    <div className="mt-2 p-2 space-y-1.5" style={{ backgroundColor: '#E5E1D6', border: '1px solid #808080' }}>
-                                                        <div className="flex items-center justify-between text-[10px] font-bold" style={{ color: '#000080' }}>
-                                                            <span>Suggested Headlines (click to apply):</span>
-                                                            <span style={{ color: '#444444' }}>{headline.trim().length} chars</span>
-                                                        </div>
-                                                        <div className="space-y-1">
-                                                            {headlineSuggestions.map((item, sIdx) => {
-                                                                const isSelected = headline.trim().toLowerCase() === item.text.toLowerCase();
-                                                                return (
-                                                                    <button
-                                                                        key={`${item.style}_${sIdx}`}
-                                                                        type="button"
-                                                                        onClick={() => {
-                                                                            headlineTouchedRef.current = true;
-                                                                            setHeadline(item.text);
-                                                                            setErrorMsg('');
-                                                                        }}
-                                                                        className="w-full text-left px-2 py-1 flex items-center justify-between gap-2 text-[11px] cursor-pointer"
-                                                                        style={isSelected
-                                                                            ? { backgroundColor: '#000080', color: '#FFFFFF', border: '1px solid #000040' }
-                                                                            : { backgroundColor: '#F5F4EE', color: '#000000', border: '1px solid #A0A0A0' }}
-                                                                    >
-                                                                        <span className="truncate">
-                                                                            <strong className="mr-1.5 uppercase text-[9px]">[{item.style}]</strong>
-                                                                            {item.text}
-                                                                        </span>
-                                                                        <span className="text-[9px] shrink-0 font-mono" style={{ opacity: 0.75 }}>
-                                                                            {item.text.length}c
-                                                                        </span>
-                                                                    </button>
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    </div>
-                                                )}
                                             </div>
                                             <div>
                                                 <label className="block text-[11px] font-bold mb-1">Student Author Name:</label>
