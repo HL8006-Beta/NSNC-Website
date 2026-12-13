@@ -1,11 +1,11 @@
 
 
 <!DOCTYPE html>
-<html lang="en" style="background: #000;">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <style>
-        html, body { background: #000 !important; }
+        html, body { background: #000; }
 
         /* Complete Global Elimination of Background Blur on Modals, Sheets, Overlays and Cards */
         .modal-overlay,
@@ -898,8 +898,12 @@
             }
         }
         .animate-tab-switch {
-            animation: tabSwitchReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: tabSwitchReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
             will-change: transform, opacity;
+        }
+        .nsnc-card-enter {
+            animation: standardEntry 0.54s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity, filter;
         }
         .modal-overlay {
             position: absolute; top: 0; left: 0; right: 0; bottom: 0;
@@ -1121,9 +1125,18 @@
             animation: reactionPillPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
-        @keyframes standardEntry { 0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
-        @keyframes compactEntry { 0% { opacity: 0; transform: translate3d(0, 10px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
-        @keyframes galleryEntry { 0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.99); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+        @keyframes standardEntry {
+            0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.994); filter: blur(2px); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+        }
+        @keyframes compactEntry {
+            0% { opacity: 0; transform: translate3d(0, 6px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes galleryEntry {
+            0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.994); filter: blur(2px); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+        }
 
         @keyframes fluidEntry { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: translateY(0); } }
 
@@ -1894,23 +1907,119 @@
         }
 
         .skeleton-dark {
-            background-color: #0e1015;
-            background-image: linear-gradient(
-                115deg,
-                rgba(255, 255, 255, 0) 0%,
-                rgba(255, 255, 255, 0) 36%,
-                rgba(255, 255, 255, 0.06) 45%,
-                rgba(255, 255, 255, 0.16) 50%,
-                rgba(255, 255, 255, 0.06) 55%,
-                rgba(255, 255, 255, 0) 64%,
-                rgba(255, 255, 255, 0) 100%
-            );
-            background-size: 260% 100%;
-            background-repeat: no-repeat;
-            animation: shimmer 1.5s ease-in-out infinite;
+            background-color: #10131a;
+            overflow: hidden;
         }
-        @keyframes shimmer { 0% { background-position: 150% 0; } 100% { background-position: -150% 0; } }
+        .skeleton-dark:not(.absolute) {
+            position: relative;
+        }
+        .skeleton-dark::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                108deg,
+                transparent 18%,
+                rgba(255, 255, 255, 0.015) 36%,
+                rgba(255, 255, 255, 0.06) 49%,
+                rgba(255, 255, 255, 0.09) 50%,
+                rgba(255, 255, 255, 0.06) 51%,
+                rgba(255, 255, 255, 0.015) 64%,
+                transparent 82%
+            );
+            transform: translate3d(-130%, 0, 0) skewX(-16deg);
+            animation: shimmerSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            pointer-events: none;
+            will-change: transform;
+        }
+        @keyframes shimmerSweep {
+            0% { transform: translate3d(-130%, 0, 0) skewX(-16deg); }
+            100% { transform: translate3d(130%, 0, 0) skewX(-16deg); }
+        }
+        .nsnc-img-media {
+            opacity: 0;
+            transform: translate3d(0, 4px, 0) scale(1.028);
+            filter: blur(4px);
+            transition:
+                opacity 640ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+                filter 680ms cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform, filter;
+        }
+        .nsnc-img-media.is-loaded {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            filter: blur(0px);
+        }
+        .nsnc-skeleton-layer {
+            opacity: 1;
+            transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity;
+        }
+        .nsnc-skeleton-layer.is-fading {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .nsnc-skeleton-layer.is-fading::after {
+            animation-play-state: paused;
+        }
         @keyframes loadingProgress { 0% { transform: translateX(-150%); } 100% { transform: translateX(250%); } }
+
+        /* NSNC Dark Theme Leaflet Map Controls */
+        .leaflet-container .leaflet-control-zoom.leaflet-bar {
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            border-radius: 9999px !important;
+            background: rgba(8, 10, 15, 0.82) !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+            overflow: hidden;
+            padding: 3px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .leaflet-container .leaflet-control-zoom.leaflet-bar a {
+            width: 26px !important;
+            height: 26px !important;
+            line-height: 26px !important;
+            border-radius: 9999px !important;
+            background: transparent !important;
+            color: rgba(255, 255, 255, 0.88) !important;
+            border: none !important;
+            font-size: 15px !important;
+            font-weight: 600 !important;
+            font-family: system-ui, -apple-system, sans-serif !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+            text-decoration: none !important;
+        }
+        .leaflet-container .leaflet-control-zoom.leaflet-bar a:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
+            color: #ffffff !important;
+        }
+        .leaflet-container .leaflet-control-zoom.leaflet-bar a:active {
+            transform: scale(0.92);
+        }
+        .leaflet-container .leaflet-control-zoom.leaflet-bar a.leaflet-disabled {
+            color: rgba(255, 255, 255, 0.25) !important;
+            background: transparent !important;
+        }
+        .leaflet-container .leaflet-control-attribution {
+            background: rgba(8, 10, 15, 0.72) !important;
+            backdrop-filter: blur(8px);
+            color: rgba(255, 255, 255, 0.55) !important;
+            border-top-left-radius: 8px;
+            padding: 2px 7px !important;
+            font-size: 9px !important;
+        }
+        .leaflet-container .leaflet-control-attribution a {
+            color: rgba(255, 255, 255, 0.78) !important;
+        }
 
         .scroll-top-btn {
             position: absolute; bottom: 8px; right: 8px; width: 48px; height: 48px; background: #ffffff; color: #000000; border: none; border-radius: 50%;
@@ -2444,9 +2553,344 @@
             body.printing-newspaper #newspaper-print-sheet .broadsheet-columns p { orphans: 3; widows: 3; }
         }
 
+        /* NSNC Light Mode Theme Engine (Final Cascade Priority) */
+        html.nsnc-light,
+        html.nsnc-light body {
+            background: #f3f5f8 !important;
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode,
+        .phone-frame.light-mode.motion-fluid,
+        .phone-frame.light-mode.motion-extra {
+            background: #f3f5f8 !important;
+            background-color: #f3f5f8 !important;
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode .app-header-container,
+        .phone-frame.light-mode.motion-fluid .app-header-container,
+        .phone-frame.light-mode.motion-extra .app-header-container {
+            background: rgba(255, 255, 255, 0.94) !important;
+            background-color: rgba(255, 255, 255, 0.94) !important;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
+            box-shadow: 0 1px 10px rgba(15, 23, 42, 0.04) !important;
+        }
+        .phone-frame.light-mode .top-edge-blur {
+            background: linear-gradient(to bottom, rgba(243, 245, 248, 0.92) 0%, transparent 100%) !important;
+        }
+        .phone-frame.light-mode .brand-glitch {
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode .header-main .text-white\/30 {
+            color: rgba(15, 23, 42, 0.50) !important;
+        }
+        .phone-frame.light-mode .header-main nav button.text-white\/80 {
+            color: rgba(15, 23, 42, 0.72) !important;
+        }
+        .phone-frame.light-mode .header-main nav button.text-white\/80:hover {
+            color: #0f172a !important;
+            background: rgba(15, 23, 42, 0.06) !important;
+        }
+        .phone-frame.light-mode .header-main nav button.bg-white.text-black {
+            background: #0f172a !important;
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .search-pill-bar,
+        .phone-frame.light-mode .unified-action-bar {
+            background: #ffffff !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+        }
+        .phone-frame.light-mode .search-pill-bar input,
+        .phone-frame.light-mode .unified-action-bar button {
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode .search-pill-bar input::placeholder {
+            color: rgba(15, 23, 42, 0.45) !important;
+        }
+        .phone-frame.light-mode .search-pill-bar .text-white\/65 {
+            color: rgba(15, 23, 42, 0.55) !important;
+            background: rgba(15, 23, 42, 0.06) !important;
+        }
+        .phone-frame.light-mode .category-island {
+            background: #e5eaf1 !important;
+            border-color: rgba(15, 23, 42, 0.10) !important;
+        }
+        .phone-frame.light-mode .category-indicator {
+            background: #0f172a !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18) !important;
+        }
+        .phone-frame.light-mode .tab-btn {
+            color: rgba(15, 23, 42, 0.58) !important;
+        }
+        .phone-frame.light-mode .tab-btn.active {
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .circle-mission-btn:not(.bg-white) {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border-color: rgba(15, 23, 42, 0.12) !important;
+        }
+        .phone-frame.light-mode .circle-mission-btn.bg-white {
+            background: #0f172a !important;
+            color: #ffffff !important;
+            border-color: #0f172a !important;
+        }
+        .phone-frame.light-mode .nsnc-more-drawer {
+            background: rgba(255, 255, 255, 0.98) !important;
+            border-color: rgba(15, 23, 42, 0.12) !important;
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode .bottom-nav,
+        .phone-frame.light-mode.motion-fluid .bottom-nav,
+        .phone-frame.light-mode .scroll-top-island,
+        .phone-frame.light-mode.motion-fluid .scroll-top-island {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12) !important;
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode .article-card:hover {
+            background: #ffffff !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+        }
+        .phone-frame.light-mode .article-detail-container:not(.broadsheet-sheet) {
+            background-color: #f3f5f8 !important;
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode .bg-\[\#000000\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#050505\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#060606\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#080808\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#08080a\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#08090c\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#0a0a0a\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#0a0a0c\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#0a0b0e\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#0a0b0f\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#0b0c0e\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#0b0c10\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#0b0d12\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#0b1018\]:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#080808\]\/95:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#0b0c0e\]\/95:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#050505\]\/95:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#0a0a0a\]\/90:not(.weather-hub-dark):not(.weather-hub-dark *) {
+            background-color: #ffffff !important;
+        }
+        .phone-frame.light-mode .bg-black:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-black\/35:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-black\/40:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-black\/45:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-black\/50:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-black\/55:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-black\/60:not(.nsnc-keep-white):not(.nsnc-keep-white *):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-\[\#0c0e13\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#0d0d0d\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#0d0d10\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#0d0e13\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#0e0e0e\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#0e0f13\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#0e1015\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#0f0f12\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#111\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#111111\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#121318\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#121419\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#141414\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#14161b\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#15171c\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-\[\#1a1c23\]:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-surface1:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-surface2:not(.weather-hub-dark):not(.weather-hub-dark *),
+        .phone-frame.light-mode .bg-zinc-900:not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-zinc-800:not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay *) {
+            background-color: #f1f5f9 !important;
+        }
+        .phone-frame.light-mode .bg-white\/\[0\.02\]:not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-white\/\[0\.03\]:not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-white\/\[0\.04\]:not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-white\/\[0\.06\]:not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-white\/5:not(.nsnc-keep-white):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-white\/10:not(.nsnc-keep-white):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .bg-white\/15:not(.nsnc-keep-white):not(.weather-hub-dark):not(.weather-hub-dark *):not(.admin-modal-overlay *) {
+            background-color: rgba(15, 23, 42, 0.055) !important;
+        }
+        .phone-frame.light-mode .hover\:bg-white\/\[0\.03\]:hover,
+        .phone-frame.light-mode .hover\:bg-white\/\[0\.04\]:hover,
+        .phone-frame.light-mode .hover\:bg-white\/10:hover:not(.weather-hub-dark *),
+        .phone-frame.light-mode .hover\:bg-white\/15:hover:not(.weather-hub-dark *) {
+            background-color: rgba(15, 23, 42, 0.09) !important;
+        }
+        .phone-frame.light-mode .fixed.bg-black\/85:not(.admin-modal-overlay),
+        .phone-frame.light-mode .fixed.bg-black\/90:not(.admin-modal-overlay) {
+            background-color: rgba(15, 23, 42, 0.42) !important;
+            backdrop-filter: blur(8px);
+        }
+        .phone-frame.light-mode .nsnc-hero-bottom-fade {
+            background: linear-gradient(to top, #f3f5f8 0%, rgba(243, 245, 248, 0.55) 42%, transparent 100%) !important;
+        }
+        .phone-frame.light-mode .from-\[\#080808\] {
+            --tw-gradient-from: rgba(255, 255, 255, 0) !important;
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+        }
+        .phone-frame.light-mode .hover\:bg-\[\#0b0c10\]:hover,
+        .phone-frame.light-mode .hover\:bg-\[\#0d0d0d\]:hover,
+        .phone-frame.light-mode .hover\:bg-\[\#0e0e0e\]:hover {
+            background-color: #f8fafc !important;
+        }
+        .phone-frame.light-mode .border-white\/5:not(.weather-hub-dark *),
+        .phone-frame.light-mode .border-white\/10:not(.weather-hub-dark *):not(.nsnc-keep-white),
+        .phone-frame.light-mode .border-white\/12:not(.weather-hub-dark *):not(.nsnc-keep-white),
+        .phone-frame.light-mode .border-white\/15:not(.weather-hub-dark *):not(.nsnc-keep-white),
+        .phone-frame.light-mode .border-white\/20:not(.weather-hub-dark *):not(.nsnc-keep-white),
+        .phone-frame.light-mode .border-white\/25:not(.weather-hub-dark *):not(.nsnc-keep-white),
+        .phone-frame.light-mode .border-white\/30:not(.weather-hub-dark *):not(.nsnc-keep-white),
+        .phone-frame.light-mode .border-zinc-800:not(.weather-hub-dark *),
+        .phone-frame.light-mode .border-white\/\[0\.03\]:not(.weather-hub-dark *),
+        .phone-frame.light-mode .border-white\/\[0\.06\]:not(.weather-hub-dark *),
+        .phone-frame.light-mode .border-white\/\[0\.07\]:not(.weather-hub-dark *),
+        .phone-frame.light-mode .border-white\/\[0\.08\]:not(.weather-hub-dark *),
+        .phone-frame.light-mode .divide-white\/\[0\.08\] > :not([hidden]) ~ :not([hidden]) {
+            border-color: rgba(15, 23, 42, 0.10) !important;
+        }
+        .phone-frame.light-mode .text-white:not(.nsnc-keep-white):not(.weather-hub-dark *):not(.admin-modal-overlay *) {
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode .text-white\/95:not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .text-white\/90:not(.nsnc-keep-white):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .text-white\/85:not(.nsnc-keep-white):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .text-white\/80:not(.nsnc-keep-white):not(.weather-hub-dark *):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .text-\[\#e4e4e7\]:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-\[\#ededed\]:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-\[\#ccc\]:not(.weather-hub-dark *) {
+            color: #1e293b !important;
+        }
+        .phone-frame.light-mode .text-white\/75:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/70:not(.nsnc-keep-white):not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/65:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/60:not(.weather-hub-dark *) {
+            color: #475569 !important;
+        }
+        .phone-frame.light-mode .text-white\/55:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/50:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/45:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/40:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/35:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/30:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/25:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-white\/20:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-zinc-400:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-zinc-300:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-zinc-200:not(.weather-hub-dark *) {
+            color: #64748b !important;
+        }
+        .phone-frame.light-mode .group:hover .group-hover\:text-zinc-200,
+        .phone-frame.light-mode .group:hover .group-hover\:text-white,
+        .phone-frame.light-mode .hover\:text-white:hover:not(.weather-hub-dark *) {
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode button.bg-white.text-black:not(.nsnc-keep-badge):not(.admin-modal-overlay *),
+        .phone-frame.light-mode .nsnc-theme-pill-invert.bg-white.text-black {
+            background-color: #0f172a !important;
+            color: #ffffff !important;
+            border-color: #0f172a !important;
+        }
+        .phone-frame.light-mode .text-amber-300:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-amber-300\/90:not(.weather-hub-dark *),
+        .phone-frame.light-mode .text-amber-200:not(.weather-hub-dark *) {
+            color: #b45309 !important;
+        }
+        .phone-frame.light-mode button.bg-white.text-black:not(.nsnc-keep-badge):not(.admin-modal-overlay *):hover {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .nsnc-theme-active {
+            background: #0f172a !important;
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .nsnc-keep-white:not(.bg-white) {
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .nsnc-keep-white.bg-white {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+        }
+        .phone-frame.light-mode .nsnc-keep-badge {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: rgba(255, 255, 255, 0.9) !important;
+        }
+        .phone-frame.light-mode .weather-hub-dark .bg-\[\#080808\] {
+            background-color: #080808 !important;
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .weather-hub-dark .bg-black\/40 {
+            background-color: rgba(0, 0, 0, 0.4) !important;
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .weather-hub-dark .bg-black\/50 {
+            background-color: rgba(0, 0, 0, 0.5) !important;
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .weather-hub-dark .bg-black {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .weather-hub-dark .text-white,
+        .phone-frame.light-mode .weather-hub-dark .text-white\/85,
+        .phone-frame.light-mode .weather-hub-dark .text-white\/80,
+        .phone-frame.light-mode .weather-hub-dark .text-white\/75,
+        .phone-frame.light-mode .weather-hub-dark .text-white\/70,
+        .phone-frame.light-mode .weather-hub-dark .text-white\/65,
+        .phone-frame.light-mode .weather-hub-dark .text-white\/60,
+        .phone-frame.light-mode .weather-hub-dark .text-white\/55,
+        .phone-frame.light-mode .weather-hub-dark .text-white\/50,
+        .phone-frame.light-mode .weather-hub-dark .text-white\/45 {
+            color: #ffffff !important;
+        }
+        .phone-frame.light-mode .nsnc-rfs-surface {
+            background-color: #fff7ed !important;
+            border-color: rgba(234, 88, 12, 0.35) !important;
+        }
+        .phone-frame.light-mode .nsnc-rfs-surface h2,
+        .phone-frame.light-mode .nsnc-rfs-surface .text-orange-300 {
+            color: #9a3412 !important;
+        }
+        .phone-frame.light-mode .nsnc-rfs-surface .text-orange-300\/75 {
+            color: #c2410c !important;
+        }
+        .phone-frame.light-mode .nsnc-rfs-surface .text-emerald-400 {
+            color: #047857 !important;
+        }
+        .phone-frame.light-mode .nsnc-rfs-surface .text-amber-300 {
+            color: #b45309 !important;
+        }
+        .phone-frame.light-mode .nsnc-rfs-surface .text-red-400 {
+            color: #b91c1c !important;
+        }
+        .phone-frame.light-mode .skeleton-dark {
+            background-color: #e4e9f0 !important;
+        }
+        .phone-frame.light-mode .skeleton-dark::after {
+            background: linear-gradient(108deg, transparent 18%, rgba(148, 163, 184, 0.14) 36%, rgba(255, 255, 255, 0.42) 50%, rgba(148, 163, 184, 0.14) 64%, transparent 82%) !important;
+        }
+        .phone-frame.light-mode .modal-overlay.show:not(.admin-modal-overlay),
+        .phone-frame.light-mode.motion-fluid .modal-overlay.show:not(.admin-modal-overlay),
+        .phone-frame.light-mode.motion-extra .modal-overlay.show:not(.admin-modal-overlay),
+        .phone-frame.light-mode .modal-content:not(.admin-modal-overlay *),
+        .phone-frame.light-mode.motion-fluid .modal-content:not(.admin-modal-overlay *),
+        .phone-frame.light-mode .search-modal {
+            background: #f3f5f8 !important;
+        }
+        .phone-frame.light-mode .footer-blur-mask,
+        .phone-frame.light-mode.motion-fluid .footer-blur-mask {
+            background: linear-gradient(to top, #f3f5f8 0%, rgba(243, 245, 248, 0.88) 45%, transparent 100%) !important;
+        }
+
     </style>
 </head>
-<body style="background: #000;">
+<body>
 <!-- Instant Boot Engine -->
 <script>
     (function() {
@@ -2991,8 +3435,42 @@
         return fallback;
     };
 
+    const formatAuthorInitials = (rawName, fallbackEmail = '') => {
+        const clean = String(rawName || '').trim();
+        if (clean) {
+            const compact = clean.replace(/\s+/g, '');
+            if (/^[A-Za-z](?:\.[A-Za-z])+\.?$/.test(compact)) {
+                return compact.replace(/\.+$/, '').split('.').map(c => c.toUpperCase()).join('.');
+            }
+            if (/^[A-Z]{2,3}$/.test(clean)) {
+                return clean.split('').join('.');
+            }
+            const parts = clean.split(/[\s.]+/).map(p => p.replace(/[^A-Za-z0-9]/g, '')).filter(Boolean);
+            if (parts.length >= 2) {
+                return `${parts[0].charAt(0).toUpperCase()}.${parts[parts.length - 1].charAt(0).toUpperCase()}`;
+            }
+            if (parts.length === 1) {
+                const emailLocal = String(fallbackEmail || '').split('@')[0] || '';
+                const emailParts = emailLocal.split(/[._-]+/).map(p => p.replace(/[^A-Za-z0-9]/g, '')).filter(Boolean);
+                if (emailParts.length >= 2) {
+                    return `${parts[0].charAt(0).toUpperCase()}.${emailParts[emailParts.length - 1].charAt(0).toUpperCase()}`;
+                }
+                return parts[0].charAt(0).toUpperCase();
+            }
+        }
+        const local = String(fallbackEmail || '').split('@')[0] || '';
+        const emailParts = local.split(/[._-]+/).map(p => p.replace(/[^A-Za-z0-9]/g, '')).filter(Boolean);
+        if (emailParts.length >= 2) {
+            return `${emailParts[0].charAt(0).toUpperCase()}.${emailParts[emailParts.length - 1].charAt(0).toUpperCase()}`;
+        }
+        if (local) return local.charAt(0).toUpperCase();
+        return 'Y.C';
+    };
+
     const getStudentAuthor = (article) => (
-        article && article.author && String(article.author).trim() ? String(article.author).trim() : 'Y.C'
+        article && (article.author || article.authorEmail)
+            ? formatAuthorInitials(article.author || '', article.authorEmail || '')
+            : 'Y.C'
     );
 
     const AUTHOR_PROFILES = {
@@ -5295,7 +5773,6 @@
                     className="relative w-full h-full max-w-none bg-[#050505] border-0 rounded-none flex flex-col overflow-hidden animate-content-blur"
                     onClick={e => e.stopPropagation()}
                 >
-                    <div className="w-full h-[2px] shrink-0" style={brandGradientStyle} />
 
                     <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between gap-4 shrink-0 bg-[#050505]/95">
                         <div className="flex items-center gap-2 text-sm">
@@ -5332,7 +5809,6 @@
                             <div className="space-y-2.5 max-w-xl">
                                 <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500">NSW Student News Community</p>
                                 <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">NSNC Administration</h2>
-                                <div className="h-[2px] w-28 rounded-full" style={brandGradientStyle} />
                                 <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed pt-1">
                                     Admins appear here after logging in and publishing their profile. Select any member to view their profile{isAdmin ? ' or edit details' : ''}.
                                 </p>
@@ -5389,7 +5865,6 @@
                                         </div>
                                         <div className="flex items-center justify-between gap-4 pt-3 border-t border-white/[0.06]">
                                             <span className="text-[11px] font-mono text-zinc-500 shrink-0">Since {leader.joinedLabel || leader.joinedDate || '-'}</span>
-                                            <div className="h-[2px] w-36 sm:w-48 rounded-full opacity-60 group-hover:opacity-100 transition-opacity shrink-0" style={brandGradientStyle} />
                                         </div>
                                     </article>
                                 ))}
@@ -5484,7 +5959,6 @@
                                                     <span className="text-[11px] font-mono text-zinc-500 shrink-0">
                                                         Since {m.joinedLabel || m.joinedDate || m.firstAppDate || '-'}
                                                     </span>
-                                                    <div className="h-[2px] w-36 sm:w-48 rounded-full opacity-60 group-hover:opacity-100 transition-opacity shrink-0" style={brandGradientStyle} />
                                                 </div>
                                             </article>
                                         );
@@ -5540,7 +6014,7 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className="h-[2px] w-full rounded-full opacity-75" style={brandGradientStyle} />
+                                        <div className="h-px w-full bg-white/[0.08]" />
                                     </div>
 
                                     {modalTab === 'overview' || !isAdmin ? (
@@ -8384,12 +8858,14 @@
 
     const RobustImage = React.memo(({ src, alt, className = "w-full h-full object-cover", loading = "lazy", placeholderLabel = "NSNC NEWS", compact = false }) => {
         const [imgLoaded, setImgLoaded] = useState(false);
+        const [skeletonDone, setSkeletonDone] = useState(false);
         const [useRaw, setUseRaw] = useState(false);
         const [failed, setFailed] = useState(!src || String(src).includes('placehold.co'));
         const imgRef = useRef(null);
 
         useEffect(() => {
             setImgLoaded(false);
+            setSkeletonDone(false);
             setUseRaw(false);
             setFailed(!src || String(src).includes('placehold.co'));
         }, [src]);
@@ -8398,12 +8874,31 @@
         const rawHttpsSrc = isDataOrBlob ? src : normalizeDirectImageUrl(src);
         const resolvedSrc = (isDataOrBlob || useRaw) ? rawHttpsSrc : optimizeImage(src);
 
+        const revealSmoothly = useCallback((el) => {
+            const trigger = () => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => setImgLoaded(true));
+                });
+            };
+            if (el && typeof el.decode === 'function') {
+                el.decode().then(trigger, trigger);
+            } else {
+                trigger();
+            }
+        }, []);
+
         useEffect(() => {
             const el = imgRef.current;
             if (el && el.complete && el.naturalWidth > 0) {
-                setImgLoaded(true);
+                revealSmoothly(el);
             }
-        }, [resolvedSrc]);
+        }, [resolvedSrc, revealSmoothly]);
+
+        useEffect(() => {
+            if (!imgLoaded) return;
+            const timer = setTimeout(() => setSkeletonDone(true), 640);
+            return () => clearTimeout(timer);
+        }, [imgLoaded]);
 
         useEffect(() => {
             if (failed || imgLoaded || useRaw || !resolvedSrc || resolvedSrc === rawHttpsSrc || !rawHttpsSrc) return;
@@ -8424,37 +8919,41 @@
         }
 
         return (
-            <div className="relative w-full h-full overflow-hidden">
-                {!imgLoaded && <div className="absolute inset-0 skeleton-dark z-0" />}
-                <img
-                    ref={imgRef}
-                    src={resolvedSrc}
-                    alt={alt || 'NSNC News'}
-                    loading={loading}
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onLoad={() => setImgLoaded(true)}
-                    onError={() => {
-                        if (!isDataOrBlob && !useRaw && resolvedSrc !== rawHttpsSrc && rawHttpsSrc) {
-                            setUseRaw(true);
-                        } else {
-                            setImgLoaded(true);
-                            setFailed(true);
-                        }
-                    }}
-                    className={`${className} relative z-10 transition-opacity duration-200 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-                />
+            <div className="relative w-full h-full overflow-hidden bg-[#0c0e13]">
+                {!skeletonDone && (
+                    <div className={`absolute inset-0 skeleton-dark nsnc-skeleton-layer z-0 ${imgLoaded ? 'is-fading' : ''}`} />
+                )}
+                <div className={`w-full h-full relative z-10 nsnc-img-media ${imgLoaded ? 'is-loaded' : ''}`}>
+                    <img
+                        ref={imgRef}
+                        src={resolvedSrc}
+                        alt={alt || 'NSNC News'}
+                        loading={loading}
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onLoad={(e) => revealSmoothly(e.currentTarget)}
+                        onError={() => {
+                            if (!isDataOrBlob && !useRaw && resolvedSrc !== rawHttpsSrc && rawHttpsSrc) {
+                                setUseRaw(true);
+                            } else {
+                                setImgLoaded(true);
+                                setFailed(true);
+                            }
+                        }}
+                        className={className}
+                    />
+                </div>
             </div>
         );
     });
 
-    const DesktopHeroCard = React.memo(({ article, isSaved, onSelect, onToggleBookmark, dataSaver, Icons }) => {
+    const DesktopHeroCard = React.memo(({ article, isSaved, isRead = false, onSelect, onToggleBookmark, dataSaver, Icons }) => {
         if (!article) return null;
         const readTime = estimateReadTime(article);
         return (
             <article
                 onClick={() => onSelect(article)}
-                className="group bg-[#080808] hover:bg-[#0d0d0d] border border-white/10 hover:border-white/20 rounded-[1.5rem] overflow-hidden cursor-pointer transition-all duration-300 shadow-2xl"
+                className="nsnc-card-enter group relative bg-[#080808] hover:bg-[#0d0d0d] border border-white/10 hover:border-white/20 rounded-[1.5rem] overflow-hidden cursor-pointer transition-all duration-300 shadow-2xl"
             >
                 <div className="grid grid-cols-1 lg:grid-cols-[52%_48%] items-stretch">
                     {/* Left: 52% Image Column */}
@@ -8475,7 +8974,7 @@
                             </div>
                         )}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none z-20" />
-                        <div className="absolute bottom-3 left-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/80 border border-white/15 text-[10px] font-bold text-white/90">
+                        <div className="nsnc-keep-white absolute bottom-3 left-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/80 border border-white/15 text-[10px] font-bold text-white/90">
                             <span>{readTime}</span>
                         </div>
                     </div>
@@ -8491,7 +8990,7 @@
                                         </span>
                                     )}
                                     {article.cat && article.cat !== 'STUDENT NEWS' && (
-                                        <span className="px-2.5 py-0.5 rounded-full bg-white text-black text-[9px] font-black uppercase tracking-wider shrink-0">
+                                        <span className="nsnc-theme-pill-invert px-2.5 py-0.5 rounded-full bg-white text-black text-[9px] font-black uppercase tracking-wider shrink-0">
                                             {article.cat}
                                         </span>
                                     )}
@@ -8535,7 +9034,9 @@
                             </p>
                         </div>
 
-                        <div className="flex items-center justify-between pt-4 mt-4 border-t border-white/[0.06] text-[11px] font-mono text-white/40">
+                        <div className="my-4 h-[2px] w-full rounded-full brand-gradient opacity-90" />
+
+                        <div className="flex items-center justify-between text-[11px] font-mono text-white/40">
                             <span>{timeSince(article.published_at)}</span>
                             <a
                                 href={`/news/${article.id}`}
@@ -8555,7 +9056,7 @@
         );
     });
 
-    const VisualStoryCard = React.memo(({ article, isSaved, onSelect, onToggleBookmark, dataSaver, Icons }) => {
+    const VisualStoryCard = React.memo(({ article, isSaved, isRead = false, onSelect, onToggleBookmark, dataSaver, Icons, compactMobile = false }) => {
         if (!article) return null;
         const formattedDate = article.published_at
             ? new Date(article.published_at).toLocaleDateString('en-AU', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -8563,7 +9064,7 @@
         return (
             <article
                 onClick={() => onSelect(article)}
-                className="group rounded-2xl p-2.5 bg-transparent hover:bg-[#0b0c10] border border-transparent hover:border-white/20 cursor-pointer transition-all duration-200 flex flex-col justify-between gap-2.5"
+                className={`nsnc-card-enter group relative rounded-2xl ${compactMobile ? 'p-2' : 'p-2.5'} bg-transparent hover:bg-[#0b0c10] border border-transparent hover:border-white/20 cursor-pointer transition-all duration-200 flex flex-col justify-between gap-2.5 overflow-hidden`}
             >
                 <div className="space-y-2.5">
                     <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#111]">
@@ -8584,7 +9085,7 @@
                         <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); onToggleBookmark(article, e); }}
-                            className={`absolute top-2 right-2 z-30 w-7 h-7 rounded-full flex items-center justify-center border transition-all cursor-pointer shadow-md ${
+                            className={`nsnc-keep-white absolute top-2 right-2 z-30 w-7 h-7 rounded-full flex items-center justify-center border transition-all cursor-pointer shadow-md ${
                                 isSaved
                                     ? 'bg-white text-black border-white opacity-100'
                                     : 'bg-black/75 text-white/90 border-white/15 opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white'
@@ -8595,7 +9096,7 @@
                             <div className="w-3.5 h-3.5">{Icons.bookmark}</div>
                         </button>
                     </div>
-                    <h3 className="text-sm font-bold text-white leading-snug line-clamp-3 group-hover:text-zinc-200 transition-colors">
+                    <h3 className={`${compactMobile ? 'text-xs' : 'text-sm'} font-bold text-white leading-snug line-clamp-3 group-hover:text-zinc-200 transition-colors`}>
                         {article.title}
                     </h3>
                     {article.earlierSimilar && isEarlierArticleWithin7Days(article.earlierSimilar.published_at) && (
@@ -8604,22 +9105,24 @@
                         </div>
                     )}
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[11px] text-white/60 font-medium pt-0.5">
-                    <span>{formattedDate || timeSince(article.published_at)}</span>
-                    {formattedDate && article.published_at && (
-                        <span className="text-[10px] font-mono text-white/40 shrink-0">{timeSince(article.published_at)}</span>
-                    )}
+                <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-white/60 font-medium pt-0.5">
+                        <span className="truncate">{formattedDate || timeSince(article.published_at)}</span>
+                        {formattedDate && article.published_at && (
+                            <span className="text-[10px] font-mono text-white/40 shrink-0">{timeSince(article.published_at)}</span>
+                        )}
+                    </div>
                 </div>
             </article>
         );
     });
 
-    const DesktopSubStoryCard = React.memo(({ article, isSaved, onSelect, onToggleBookmark, dataSaver, Icons }) => {
+    const DesktopSubStoryCard = React.memo(({ article, isSaved, isRead = false, onSelect, onToggleBookmark, dataSaver, Icons }) => {
         if (!article) return null;
         return (
             <article
                 onClick={() => onSelect(article)}
-                className="group bg-transparent hover:bg-[#0b0c10] border border-transparent hover:border-white/20 rounded-2xl p-3.5 flex items-stretch gap-3.5 cursor-pointer transition-all duration-200 overflow-hidden"
+                className="nsnc-card-enter group relative bg-transparent hover:bg-[#0b0c10] border border-transparent hover:border-white/20 rounded-2xl p-3 flex items-stretch gap-3 cursor-pointer transition-all duration-200 overflow-hidden"
             >
                 <div className="relative w-28 h-24 shrink-0 rounded-xl overflow-hidden bg-[#111]">
                     {!dataSaver ? (
@@ -8784,7 +9287,9 @@
         allArticles,
         launches,
         loading = false,
+        isDesktopAspect = true,
         isSaved,
+        isRead = null,
         onSelectArticle,
         onToggleBookmark,
         onSelectLaunch,
@@ -8793,6 +9298,7 @@
         dataSaver,
         Icons
     }) => {
+        const checkIsRead = (art) => Boolean(isRead && art && isRead(art));
         const studentArticles = useMemo(() => {
             if (!Array.isArray(allArticles)) return [];
             return allArticles.filter(a => a && a.cat === 'STUDENT NEWS');
@@ -8862,6 +9368,7 @@
                         <DesktopHeroCard
                             article={heroStudent}
                             isSaved={isSaved(heroStudent)}
+                            isRead={checkIsRead(heroStudent)}
                             onSelect={onSelectArticle}
                             onToggleBookmark={onToggleBookmark}
                             dataSaver={dataSaver}
@@ -8895,19 +9402,37 @@
                     )}
 
                     {(!loading && studentBriefs.length > 0) ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            {studentBriefs.map((article) => (
-                                <VisualStoryCard
-                                    key={article.id}
-                                    article={article}
-                                    isSaved={isSaved(article)}
-                                    onSelect={onSelectArticle}
-                                    onToggleBookmark={onToggleBookmark}
-                                    dataSaver={dataSaver}
-                                    Icons={Icons}
-                                />
-                            ))}
-                        </div>
+                        isDesktopAspect ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                {studentBriefs.map((article) => (
+                                    <VisualStoryCard
+                                        key={article.id}
+                                        article={article}
+                                        isSaved={isSaved(article)}
+                                        isRead={checkIsRead(article)}
+                                        onSelect={onSelectArticle}
+                                        onToggleBookmark={onToggleBookmark}
+                                        dataSaver={dataSaver}
+                                        Icons={Icons}
+                                    />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="space-y-2 divide-y divide-white/[0.06] rounded-2xl bg-[#080808] border border-white/10 p-1.5">
+                                {studentBriefs.map((article) => (
+                                    <DesktopSubStoryCard
+                                        key={article.id}
+                                        article={article}
+                                        isSaved={isSaved(article)}
+                                        isRead={checkIsRead(article)}
+                                        onSelect={onSelectArticle}
+                                        onToggleBookmark={onToggleBookmark}
+                                        dataSaver={dataSaver}
+                                        Icons={Icons}
+                                    />
+                                ))}
+                            </div>
+                        )
                     ) : (loading || !Array.isArray(allArticles) || allArticles.length === 0) && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             {[1, 2, 3, 4].map(n => (
@@ -8949,28 +9474,71 @@
                                 View Aerospace →
                             </button>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {(!loading && aerospaceTopSix.length > 0) ? aerospaceTopSix.map((article) => (
-                                <VisualStoryCard
-                                    key={article.id}
-                                    article={article}
-                                    isSaved={isSaved(article)}
-                                    onSelect={onSelectArticle}
-                                    onToggleBookmark={onToggleBookmark}
-                                    dataSaver={dataSaver}
-                                    Icons={Icons}
-                                />
-                            )) : [1, 2, 3].map(n => (
-                                <div key={`aero_sk_${n}`} className="bg-[#080808] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-                                    <div className="aspect-[16/10] w-full skeleton-dark border-b border-white/[0.06]" />
-                                    <div className="p-3.5 space-y-2.5">
-                                        <div className="h-3.5 w-11/12 rounded-md skeleton-dark" />
-                                        <div className="h-3.5 w-2/3 rounded-md skeleton-dark" />
-                                        <div className="h-3 w-24 rounded-full skeleton-dark" />
-                                    </div>
+                        {(!loading && aerospaceTopSix.length > 0) ? (
+                            isDesktopAspect ? (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {aerospaceTopSix.map((article) => (
+                                        <VisualStoryCard
+                                            key={article.id}
+                                            article={article}
+                                            isSaved={isSaved(article)}
+                                            isRead={checkIsRead(article)}
+                                            onSelect={onSelectArticle}
+                                            onToggleBookmark={onToggleBookmark}
+                                            dataSaver={dataSaver}
+                                            Icons={Icons}
+                                        />
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        {aerospaceTopSix.slice(0, 2).map((article) => (
+                                            <VisualStoryCard
+                                                key={article.id}
+                                                article={article}
+                                                isSaved={isSaved(article)}
+                                                isRead={checkIsRead(article)}
+                                                onSelect={onSelectArticle}
+                                                onToggleBookmark={onToggleBookmark}
+                                                dataSaver={dataSaver}
+                                                compactMobile={true}
+                                                Icons={Icons}
+                                            />
+                                        ))}
+                                    </div>
+                                    {aerospaceTopSix.length > 2 && (
+                                        <div className="space-y-1.5 divide-y divide-white/[0.06] rounded-2xl bg-[#080808] border border-white/10 p-1.5">
+                                            {aerospaceTopSix.slice(2).map((article) => (
+                                                <DesktopSubStoryCard
+                                                    key={article.id}
+                                                    article={article}
+                                                    isSaved={isSaved(article)}
+                                                    isRead={checkIsRead(article)}
+                                                    onSelect={onSelectArticle}
+                                                    onToggleBookmark={onToggleBookmark}
+                                                    dataSaver={dataSaver}
+                                                    Icons={Icons}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {[1, 2, 3].map(n => (
+                                    <div key={`aero_sk_${n}`} className="bg-[#080808] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+                                        <div className="aspect-[16/10] w-full skeleton-dark border-b border-white/[0.06]" />
+                                        <div className="p-3.5 space-y-2.5">
+                                            <div className="h-3.5 w-11/12 rounded-md skeleton-dark" />
+                                            <div className="h-3.5 w-2/3 rounded-md skeleton-dark" />
+                                            <div className="h-3 w-24 rounded-full skeleton-dark" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </section>
                 )}
 
@@ -8989,28 +9557,71 @@
                                 View All News →
                             </button>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-                            {(!loading && otherTopEight.length > 0) ? otherTopEight.map((article) => (
-                                <VisualStoryCard
-                                    key={article.id}
-                                    article={article}
-                                    isSaved={isSaved(article)}
-                                    onSelect={onSelectArticle}
-                                    onToggleBookmark={onToggleBookmark}
-                                    dataSaver={dataSaver}
-                                    Icons={Icons}
-                                />
-                            )) : [1, 2, 3, 4].map(n => (
-                                <div key={`other_sk_${n}`} className="bg-[#080808] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-                                    <div className="aspect-[16/10] w-full skeleton-dark border-b border-white/[0.06]" />
-                                    <div className="p-3.5 space-y-2.5">
-                                        <div className="h-3.5 w-11/12 rounded-md skeleton-dark" />
-                                        <div className="h-3.5 w-2/3 rounded-md skeleton-dark" />
-                                        <div className="h-3 w-20 rounded-full skeleton-dark" />
-                                    </div>
+                        {(!loading && otherTopEight.length > 0) ? (
+                            isDesktopAspect ? (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+                                    {otherTopEight.map((article) => (
+                                        <VisualStoryCard
+                                            key={article.id}
+                                            article={article}
+                                            isSaved={isSaved(article)}
+                                            isRead={checkIsRead(article)}
+                                            onSelect={onSelectArticle}
+                                            onToggleBookmark={onToggleBookmark}
+                                            dataSaver={dataSaver}
+                                            Icons={Icons}
+                                        />
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    <div className="space-y-1.5 divide-y divide-white/[0.06] rounded-2xl bg-[#080808] border border-white/10 p-1.5">
+                                        {otherTopEight.slice(0, 4).map((article) => (
+                                            <DesktopSubStoryCard
+                                                key={article.id}
+                                                article={article}
+                                                isSaved={isSaved(article)}
+                                                isRead={checkIsRead(article)}
+                                                onSelect={onSelectArticle}
+                                                onToggleBookmark={onToggleBookmark}
+                                                dataSaver={dataSaver}
+                                                Icons={Icons}
+                                            />
+                                        ))}
+                                    </div>
+                                    {otherTopEight.length > 4 && (
+                                        <div className="grid grid-cols-2 gap-3">
+                                            {otherTopEight.slice(4).map((article) => (
+                                                <VisualStoryCard
+                                                    key={article.id}
+                                                    article={article}
+                                                    isSaved={isSaved(article)}
+                                                    isRead={checkIsRead(article)}
+                                                    onSelect={onSelectArticle}
+                                                    onToggleBookmark={onToggleBookmark}
+                                                    dataSaver={dataSaver}
+                                                    compactMobile={true}
+                                                    Icons={Icons}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+                                {[1, 2, 3, 4].map(n => (
+                                    <div key={`other_sk_${n}`} className="bg-[#080808] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+                                        <div className="aspect-[16/10] w-full skeleton-dark border-b border-white/[0.06]" />
+                                        <div className="p-3.5 space-y-2.5">
+                                            <div className="h-3.5 w-11/12 rounded-md skeleton-dark" />
+                                            <div className="h-3.5 w-2/3 rounded-md skeleton-dark" />
+                                            <div className="h-3 w-20 rounded-full skeleton-dark" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </section>
                 )}
 
@@ -9029,19 +9640,56 @@
                                 Chronological View →
                             </button>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-                            {remainingAllArticles.slice(0, extraVisibleCount).map((article) => (
-                                <VisualStoryCard
-                                    key={article.id}
-                                    article={article}
-                                    isSaved={isSaved(article)}
-                                    onSelect={onSelectArticle}
-                                    onToggleBookmark={onToggleBookmark}
-                                    dataSaver={dataSaver}
-                                    Icons={Icons}
-                                />
-                            ))}
-                        </div>
+                        {isDesktopAspect ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+                                {remainingAllArticles.slice(0, extraVisibleCount).map((article) => (
+                                    <VisualStoryCard
+                                        key={article.id}
+                                        article={article}
+                                        isSaved={isSaved(article)}
+                                        isRead={checkIsRead(article)}
+                                        onSelect={onSelectArticle}
+                                        onToggleBookmark={onToggleBookmark}
+                                        dataSaver={dataSaver}
+                                        Icons={Icons}
+                                    />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="space-y-3">
+                                <div className="grid grid-cols-2 gap-3">
+                                    {remainingAllArticles.slice(0, 4).map((article) => (
+                                        <VisualStoryCard
+                                            key={article.id}
+                                            article={article}
+                                            isSaved={isSaved(article)}
+                                            isRead={checkIsRead(article)}
+                                            onSelect={onSelectArticle}
+                                            onToggleBookmark={onToggleBookmark}
+                                            dataSaver={dataSaver}
+                                            compactMobile={true}
+                                            Icons={Icons}
+                                        />
+                                    ))}
+                                </div>
+                                {remainingAllArticles.length > 4 && (
+                                    <div className="space-y-1.5 divide-y divide-white/[0.06] rounded-2xl bg-[#080808] border border-white/10 p-1.5">
+                                        {remainingAllArticles.slice(4, extraVisibleCount).map((article) => (
+                                            <DesktopSubStoryCard
+                                                key={article.id}
+                                                article={article}
+                                                isSaved={isSaved(article)}
+                                                isRead={checkIsRead(article)}
+                                                onSelect={onSelectArticle}
+                                                onToggleBookmark={onToggleBookmark}
+                                                dataSaver={dataSaver}
+                                                Icons={Icons}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
                         {remainingAllArticles.length > extraVisibleCount && (
                             <div className="flex justify-center pt-2">
                                 <button
@@ -9280,12 +9928,12 @@
                         Loading NSW RFS Map...
                     </div>
                 )}
-                <div className="absolute top-2 right-2 z-[460] flex items-center gap-1 bg-black/75 border border-white/15 rounded-full p-0.5">
+                <div className="nsnc-keep-white absolute top-2 right-2 z-[460] flex items-center gap-1 bg-black/75 border border-white/15 rounded-full p-0.5">
                     <button
                         type="button"
                         onClick={() => setMapStyle('satellite')}
                         className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider cursor-pointer transition-colors ${
-                            mapStyle === 'satellite' ? 'bg-white text-black' : 'text-white/70 hover:text-white'
+                            mapStyle === 'satellite' ? 'nsnc-keep-badge bg-white text-black' : 'nsnc-keep-white text-white/70 hover:text-white'
                         }`}
                     >
                         Satellite
@@ -9294,13 +9942,13 @@
                         type="button"
                         onClick={() => setMapStyle('dark')}
                         className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider cursor-pointer transition-colors ${
-                            mapStyle === 'dark' ? 'bg-white text-black' : 'text-white/70 hover:text-white'
+                            mapStyle === 'dark' ? 'nsnc-keep-badge bg-white text-black' : 'nsnc-keep-white text-white/70 hover:text-white'
                         }`}
                     >
                         Map
                     </button>
                 </div>
-                <div className="pointer-events-none absolute bottom-2 left-2 z-[460] px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[9px] font-black uppercase tracking-wider text-white/85">
+                <div className="nsnc-keep-white pointer-events-none absolute bottom-2 left-2 z-[460] px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[9px] font-black uppercase tracking-wider text-white/85">
                     Powered by HL Maps
                 </div>
             </div>
@@ -9440,7 +10088,7 @@
         const visibleList = expanded ? filtered.slice(0, 12) : filtered.slice(0, 5);
 
         return (
-            <section className="rounded-[1.5rem] bg-[#080808] border border-orange-500/30 p-5 shadow-[0_0_24px_rgba(249,115,22,0.08)]">
+            <section className="nsnc-rfs-surface rounded-[1.5rem] bg-[#080808] border border-orange-500/30 p-5 shadow-[0_0_24px_rgba(249,115,22,0.08)]">
                 <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
                     <div className="flex items-center gap-2 min-w-0">
                         <h2 className="text-xs font-black uppercase tracking-[0.14em] text-orange-300 truncate">
@@ -10118,7 +10766,7 @@
                                         className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                                         placeholderLabel={getVisibleSource(spotlight, 'AEROSPACE')}
                                     />
-                                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/80 border border-white/15 text-[9px] font-black uppercase tracking-widest text-white">
+                                    <span className="nsnc-keep-white absolute top-3 left-3 px-3 py-1 rounded-full bg-black/80 border border-white/15 text-[9px] font-black uppercase tracking-widest text-white">
                                         Mission Spotlight
                                     </span>
                                 </div>
@@ -11643,7 +12291,7 @@
         const showRadarLoader = isFetchingRadarList || (activeFrames.length > 0 && !radarReady);
 
         return (
-            <section className={`relative mb-8 rounded-[28px] border border-white/20 p-5 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.45)] overflow-hidden ${autoAtmosphereTheme === 'sunny' ? 'bg-[#0a2342]' : 'bg-[#0b1018]'}`}>
+            <section className={`weather-hub-dark relative mb-8 rounded-[28px] border border-white/20 p-5 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.45)] overflow-hidden ${autoAtmosphereTheme === 'sunny' ? 'bg-[#0a2342]' : 'bg-[#0b1018]'}`}>
                 <WeatherAtmosphereLayer theme={autoAtmosphereTheme} cloudCover={current ? current.cloud_cover : null} />
                 <div className={`pointer-events-none absolute inset-0 z-[1] ${autoAtmosphereTheme === 'sunny' ? 'bg-[#061830]/20' : 'bg-[#07090d]/45'}`} />
 
@@ -12324,7 +12972,7 @@
     });
 
     const DesktopNewsroomFooter = React.memo(({ onSelectTab, onSelectTopic, onOpenLaunches, onOpenAbout, onOpenTeam, onOpenTerms, onOpenAdmin, onExternalLink }) => (
-        <footer className="no-print w-full max-w-[1600px] mx-auto mt-12 md:mt-16 pt-8 md:pt-10 pb-28 md:pb-10 px-1 sm:px-0 border-t border-white/10 text-left space-y-7 md:space-y-8">
+        <footer className="no-print w-full max-w-[1600px] mx-auto mt-12 md:mt-16 pt-8 md:pt-10 pb-28 md:pb-10 px-1 sm:px-0 border-t border-white/10 text-left space-y-7 md:space-y-8 relative">
             {/* Top Bar */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2">
                 <div className="flex items-center gap-3">
@@ -13853,7 +14501,8 @@
         // Draft article object for Live Preview
         const draftPreviewArticle = useMemo(() => {
             const trimmedHeadline = headline.trim() || 'Untitled Student News Story';
-            const trimmedAuthor = (author || '').trim() || 'Y.C';
+            const activeSession = getAdminSession();
+            const trimmedAuthor = formatAuthorInitials(author || '', (activeSession && activeSession.email) || '');
             const normalizedTagList = normalizeStudentTags(categories);
             const hasPrimary = Boolean(imagePreview || imageUrlInput.trim());
             const autoPromoted = !hasPrimary && extraImages.length > 0 ? extraImages[0] : null;
@@ -13904,7 +14553,8 @@
             const isSavingDraft = targetStatus === 'DRAFT';
             const trimmedHeadline = headline.trim();
             const trimmedBody = body.trim();
-            const trimmedAuthor = (author || '').trim() || 'Y.C';
+            const activeSession = getAdminSession();
+            const trimmedAuthor = formatAuthorInitials(author || '', (activeSession && activeSession.email) || '');
             const normalizedTagList = normalizeStudentTags(categories);
             const normalizedCats = normalizedTagList.join(' ') || '#Australia #News';
 
@@ -15228,10 +15878,13 @@
                                                     type="text"
                                                     value={author}
                                                     onChange={(e) => setAuthor(e.target.value)}
-                                                    placeholder="Y.C"
+                                                    placeholder="Youtae C"
                                                     className="w-full"
                                                     style={sunkenInput}
                                                 />
+                                                <div className="text-[10px] mt-1" style={{ color: '#444444' }}>
+                                                    Displayed &amp; published on articles as initials: <strong>{formatAuthorInitials(author || '', (getAdminSession() && getAdminSession().email) || '')}</strong>
+                                                </div>
                                             </div>
                                         </div>
                                     </fieldset>
@@ -16083,15 +16736,11 @@
                         aria-label={moreOpen ? 'Close Menu' : 'More'}
                         aria-expanded={moreOpen}
                     >
-                        {moreOpen ? (
-                            <div className="w-4 h-4">{Icons.xmark}</div>
-                        ) : (
-                            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                                <line x1="4" y1="6" x2="20" y2="6" />
-                                <line x1="4" y1="12" x2="20" y2="12" />
-                                <line x1="4" y1="18" x2="20" y2="18" />
-                            </svg>
-                        )}
+                        <span className="relative w-4 h-3.5 flex flex-col justify-between items-center" aria-hidden="true">
+                            <span className={`block w-4 h-[2px] rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-center ${moreOpen ? 'translate-y-[6px] rotate-45' : ''}`} />
+                            <span className={`block w-4 h-[2px] rounded-full bg-current transition-all duration-200 ease-out origin-center ${moreOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'}`} />
+                            <span className={`block w-4 h-[2px] rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-center ${moreOpen ? '-translate-y-[6px] -rotate-45' : ''}`} />
+                        </span>
                     </button>
                 )}
             </div>
@@ -16172,7 +16821,7 @@
                     <div className="relative aspect-square overflow-hidden bg-surface1">
                         {renderImage("w-full h-full grayscale-[0.2] group-hover:grayscale-0 transition-all duration-1000")}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-20 pointer-events-none"></div>
-                        <button onClick={handleBookmark} className={`absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center border transition-all duration-300 z-30 ${isSaved ? 'bg-white text-black border-white' : 'bg-black/50 border-white/10 text-white'}`}><div className="w-3 h-3">{Icons.bookmark}</div></button>
+                        <button onClick={handleBookmark} className={`nsnc-keep-white absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center border transition-all duration-300 z-30 ${isSaved ? 'bg-white text-black border-white' : 'bg-black/50 border-white/10 text-white'}`}><div className="w-3 h-3">{Icons.bookmark}</div></button>
                     </div>
                     <div className="p-3">
                         {isNsncArticle(article) && (
@@ -16200,9 +16849,9 @@
                     {renderImage("w-full h-full grayscale-[0.2] group-hover:grayscale-0 transition-all duration-1000")}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-transparent to-transparent opacity-80 z-20 pointer-events-none"></div>
                     {article.cat && article.cat !== 'STUDENT NEWS' && (
-                        <div className="absolute top-4 left-4 flex gap-2 z-30"><span className="tag-pill bg-white text-black">{article.cat}</span></div>
+                        <div className="absolute top-4 left-4 flex gap-2 z-30"><span className="tag-pill nsnc-keep-badge bg-white text-black">{article.cat}</span></div>
                     )}
-                    <button onClick={handleBookmark} className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 z-30 ${isSaved ? 'bg-white text-black border-white' : 'bg-black border-white/10 text-white'}`}><div className="w-4 h-4">{Icons.bookmark}</div></button>
+                    <button onClick={handleBookmark} className={`nsnc-keep-white absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 z-30 ${isSaved ? 'bg-white text-black border-white' : 'bg-black border-white/10 text-white'}`}><div className="w-4 h-4">{Icons.bookmark}</div></button>
                 </div>
                 <div className="p-6 relative">
                     {isNsncArticle(article) && (
@@ -16223,7 +16872,7 @@
                         <span className="text-[10px] text-white/40 font-mono tracking-widest">{timeSince(article.published_at)}</span>
                         <div className="h-0.5 flex-1 relative overflow-hidden bg-white/10">
                             <div
-                                className={`absolute inset-0 brand-gradient transition-opacity duration-1000 ${hasInteraction ? 'opacity-100' : 'opacity-0'}`}
+                                className={`absolute inset-0 bg-white/70 transition-opacity duration-1000 ${hasInteraction ? 'opacity-100' : 'opacity-0'}`}
                             ></div>
                             <div
                                 className={`absolute inset-0 bg-white transition-opacity duration-1000 ${!hasInteraction ? 'opacity-30' : 'opacity-0'}`}
@@ -16600,20 +17249,23 @@
                     tabIndex={0}
                 >
                     <div className="relative w-20 h-20 shrink-0 overflow-hidden rounded-2xl bg-surface1 border border-white/5">
-                        {!imgLoaded && <div className="absolute inset-0 skeleton-dark z-0" />}
-                        <img
-                            src={imageUrl}
-                            alt={launch.name}
-                            className={`w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 transition-all duration-700 ease-out ${imgLoaded ? 'opacity-100 filter-none scale-100' : 'opacity-0 filter blur-md scale-105'}`}
-                            loading="lazy"
-                            onLoad={() => setImgLoaded(true)}
-                            onError={(e) => {
-                                setImgLoaded(true);
-                                e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=400&q=80';
-                            }}
-                        />
-                        <div className="absolute top-1.5 left-1.5">
-                            <span className="text-[7px] font-black uppercase tracking-wider bg-black/80 text-white px-1.5 py-0.5 rounded-full border border-white/10 ">
+                        <div className={`absolute inset-0 skeleton-dark nsnc-skeleton-layer z-0 ${imgLoaded ? 'is-fading' : ''}`} />
+                        <div className={`w-full h-full relative z-10 nsnc-img-media ${imgLoaded ? 'is-loaded' : ''}`}>
+                            <img
+                                src={imageUrl}
+                                alt={launch.name}
+                                className="w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 transition-[filter,transform] duration-700 ease-out"
+                                loading="lazy"
+                                decoding="async"
+                                onLoad={() => requestAnimationFrame(() => requestAnimationFrame(() => setImgLoaded(true)))}
+                                onError={(e) => {
+                                    setImgLoaded(true);
+                                    e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=400&q=80';
+                                }}
+                            />
+                        </div>
+                        <div className="absolute top-1.5 left-1.5 z-20">
+                            <span className="nsnc-keep-white text-[7px] font-black uppercase tracking-wider bg-black/80 text-white px-1.5 py-0.5 rounded-full border border-white/10 ">
                                 {orbitName}
                             </span>
                         </div>
@@ -16650,21 +17302,24 @@
                     tabIndex={0}
                 >
                     <div className="relative aspect-square overflow-hidden bg-surface1">
-                        {!imgLoaded && <div className="absolute inset-0 skeleton-dark z-0" />}
-                        <img
-                            src={imageUrl}
-                            alt={launch.name}
-                            className={`w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 transition-all duration-700 ease-out ${imgLoaded ? 'opacity-100 filter-none scale-100' : 'opacity-0 filter blur-md scale-105'}`}
-                            loading="lazy"
-                            onLoad={() => setImgLoaded(true)}
-                            onError={(e) => {
-                                setImgLoaded(true);
-                                e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=600&q=80';
-                            }}
-                        />
+                        <div className={`absolute inset-0 skeleton-dark nsnc-skeleton-layer z-0 ${imgLoaded ? 'is-fading' : ''}`} />
+                        <div className={`w-full h-full relative z-10 nsnc-img-media ${imgLoaded ? 'is-loaded' : ''}`}>
+                            <img
+                                src={imageUrl}
+                                alt={launch.name}
+                                className="w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 transition-[filter,transform] duration-700 ease-out"
+                                loading="lazy"
+                                decoding="async"
+                                onLoad={() => requestAnimationFrame(() => requestAnimationFrame(() => setImgLoaded(true)))}
+                                onError={(e) => {
+                                    setImgLoaded(true);
+                                    e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=600&q=80';
+                                }}
+                            />
+                        </div>
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-20 pointer-events-none"></div>
                         <div className="absolute top-2 left-2 flex gap-1 z-30">
-                            <span className="text-[7.5px] font-black bg-white text-black px-2 py-0.5 rounded-full uppercase tracking-wider">{providerName}</span>
+                            <span className="nsnc-keep-badge text-[7.5px] font-black bg-white text-black px-2 py-0.5 rounded-full uppercase tracking-wider">{providerName}</span>
                         </div>
                         <div className="absolute top-2 right-2 z-30">
                             {status.type !== 'go' && (
@@ -16692,22 +17347,25 @@
                 tabIndex={0}
             >
                 <div className="relative aspect-[16/10] overflow-hidden bg-surface1">
-                    {!imgLoaded && <div className="absolute inset-0 skeleton-dark z-0" />}
-                    <img
-                        src={imageUrl}
-                        alt={launch.name}
-                        className={`w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 transition-all duration-700 ease-out ${imgLoaded ? 'opacity-100 filter-none scale-100' : 'opacity-0 filter blur-md scale-105'}`}
-                        loading="lazy"
-                        onLoad={() => setImgLoaded(true)}
-                        onError={(e) => {
-                            setImgLoaded(true);
-                            e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=800&q=80';
-                        }}
-                    />
+                    <div className={`absolute inset-0 skeleton-dark nsnc-skeleton-layer z-0 ${imgLoaded ? 'is-fading' : ''}`} />
+                    <div className={`w-full h-full relative z-10 nsnc-img-media ${imgLoaded ? 'is-loaded' : ''}`}>
+                        <img
+                            src={imageUrl}
+                            alt={launch.name}
+                            className="w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 transition-[filter,transform] duration-700 ease-out"
+                            loading="lazy"
+                            decoding="async"
+                            onLoad={() => requestAnimationFrame(() => requestAnimationFrame(() => setImgLoaded(true)))}
+                            onError={(e) => {
+                                setImgLoaded(true);
+                                e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=800&q=80';
+                            }}
+                        />
+                    </div>
                     <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-transparent to-transparent opacity-80 z-20 pointer-events-none"></div>
                     <div className="absolute top-4 left-4 flex gap-2 z-30">
-                        <span className="tag-pill bg-white text-black font-black uppercase tracking-wider">{providerName}</span>
-                        <span className="tag-pill bg-black/60 text-white border border-white/10 font-bold uppercase tracking-wider ">{orbitName}</span>
+                        <span className="tag-pill nsnc-keep-badge bg-white text-black font-black uppercase tracking-wider">{providerName}</span>
+                        <span className="tag-pill nsnc-keep-white bg-black/60 text-white border border-white/10 font-bold uppercase tracking-wider ">{orbitName}</span>
                     </div>
                     <div className="absolute top-4 right-4 z-30">
                         {status.type !== 'go' && (
@@ -16750,7 +17408,7 @@
                     <div className="flex items-center gap-4 mt-6 pt-4 border-t border-white/[0.03]">
                         <span className="text-[10px] text-white/40 font-mono tracking-widest">{formatLaunchDate(launch.net)}</span>
                         <div className="h-0.5 flex-1 relative overflow-hidden bg-white/10">
-                            <div className="absolute inset-0 brand-gradient"></div>
+                            <div className="absolute inset-0 bg-white/35"></div>
                         </div>
                     </div>
                 </div>
@@ -17071,7 +17729,7 @@
                         </button>
                     </div>
                 ) : (
-                    <div className="relative w-full aspect-video bg-black">
+                    <div className="nsnc-keep-white relative w-full aspect-video bg-black">
                         <div ref={hostRef} className="w-full h-full" />
                     </div>
                 )}
@@ -17145,7 +17803,7 @@
                             </button>
 
                             <div className="flex items-center gap-2 flex-wrap justify-end min-w-0">
-                                <span className="text-[10px] font-black text-black uppercase tracking-widest bg-white px-3 py-1 rounded-full">{providerName}</span>
+                                <span className="nsnc-theme-pill-invert text-[10px] font-black text-black uppercase tracking-widest bg-white px-3 py-1 rounded-full">{providerName}</span>
                                 <span className="text-[10px] font-bold text-white uppercase tracking-widest bg-white/10 border border-white/10 px-3 py-1 rounded-full">{orbitName}</span>
                                 {status.type !== 'go' && (
                                     <span className="text-[10px] font-bold text-white/75 uppercase tracking-widest bg-white/5 border border-white/10 px-3 py-1 rounded-full">{status.label}</span>
@@ -17157,17 +17815,21 @@
                         <div className="p-6 sm:p-8 space-y-6">
                             {/* Constrained Hero Banner */}
                             <div className="relative aspect-[16/9] max-h-[360px] w-full rounded-2xl overflow-hidden bg-[#111] border border-white/10">
-                                <img
-                                    src={imageUrl}
-                                    alt={launch.name}
-                                    className={`w-full h-full object-cover transition-all duration-700 ${imgLoaded ? 'filter-none scale-100' : 'filter blur-lg scale-105'}`}
-                                    onLoad={() => setImgLoaded(true)}
-                                    onError={(e) => {
-                                        setImgLoaded(true);
-                                        e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=1200&q=80';
-                                    }}
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                                <div className={`absolute inset-0 skeleton-dark nsnc-skeleton-layer z-0 ${imgLoaded ? 'is-fading' : ''}`} />
+                                <div className={`w-full h-full relative z-10 nsnc-img-media ${imgLoaded ? 'is-loaded' : ''}`}>
+                                    <img
+                                        src={imageUrl}
+                                        alt={launch.name}
+                                        className="w-full h-full object-cover"
+                                        decoding="async"
+                                        onLoad={() => requestAnimationFrame(() => requestAnimationFrame(() => setImgLoaded(true)))}
+                                        onError={(e) => {
+                                            setImgLoaded(true);
+                                            e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=1200&q=80';
+                                        }}
+                                    />
+                                </div>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none z-20" />
                             </div>
 
                             <h1 className="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-white">{launch.name}</h1>
@@ -17299,23 +17961,27 @@
                 <div className="h-full overflow-y-auto no-scrollbar" style={{ paddingBottom: 'calc(80px + env(safe-area-inset-bottom, 0px))' }}>
                     {/* Hero Image with Picture Unblur and entrance blur */}
                     <div className="h-[45vh] w-full bg-[#111] relative overflow-hidden article-opening-blur" style={{ animationDelay: '0.08s' }}>
-                        <img
-                            src={imageUrl}
-                            alt={launch.name}
-                            className={`w-full h-full object-cover opacity-85 animate-pan transition-all duration-700 ${imgLoaded ? 'filter-none scale-100' : 'filter blur-lg scale-105'}`}
-                            onLoad={() => setImgLoaded(true)}
-                            onError={(e) => {
-                                setImgLoaded(true);
-                                e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=1200&q=80';
-                            }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-black/40 to-transparent"></div>
+                        <div className={`absolute inset-0 skeleton-dark nsnc-skeleton-layer z-0 ${imgLoaded ? 'is-fading' : ''}`} />
+                        <div className={`w-full h-full relative z-10 nsnc-img-media ${imgLoaded ? 'is-loaded' : ''}`}>
+                            <img
+                                src={imageUrl}
+                                alt={launch.name}
+                                className="w-full h-full object-cover opacity-85 animate-pan"
+                                decoding="async"
+                                onLoad={() => requestAnimationFrame(() => requestAnimationFrame(() => setImgLoaded(true)))}
+                                onError={(e) => {
+                                    setImgLoaded(true);
+                                    e.target.src = 'https://images.unsplash.com/photo-1517976487502-5f79e924a0ed?auto=format&fit=crop&w=1200&q=80';
+                                }}
+                            />
+                        </div>
+                        <div className="nsnc-hero-bottom-fade absolute inset-0 bg-gradient-to-t from-[#000000] via-black/40 to-transparent z-20"></div>
                     </div>
 
                     <div className="px-6 relative -mt-16 z-10">
                         <div className="article-opening-blur" style={{ animationDelay: '0.16s' }}>
                             <div className="flex gap-2 mb-4 flex-wrap items-center">
-                                <span className="text-[10px] font-bold text-black uppercase tracking-widest bg-white px-3 py-1.5 rounded-full">{providerName}</span>
+                                <span className="nsnc-theme-pill-invert text-[10px] font-bold text-black uppercase tracking-widest bg-white px-3 py-1.5 rounded-full">{providerName}</span>
                                 <span className="text-[10px] font-bold text-white uppercase tracking-widest bg-white/10 border border-white/5 px-3 py-1.5 rounded-full">{orbitName}</span>
                                 {status.type !== 'go' && (
                                     <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest bg-white/5 border border-white/5 px-3 py-1.5 rounded-full">{status.label}</span>
@@ -18549,6 +19215,38 @@
         const [downloadProgress, setDownloadProgress] = useState(0);
         const [downloadEta, setDownloadEta] = useState('');
         const [adShieldEnabled, setAdShieldEnabled] = useState(true);
+        const [themeMode, setThemeMode] = useState(() => {
+            try {
+                const saved = localStorage.getItem('nsnc_theme_mode');
+                if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+            } catch (e) {}
+            return 'dark';
+        });
+        const [systemPrefersLight, setSystemPrefersLight] = useState(() => {
+            try {
+                return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+            } catch (e) { return false; }
+        });
+        useEffect(() => {
+            if (typeof window === 'undefined' || !window.matchMedia) return;
+            const mq = window.matchMedia('(prefers-color-scheme: light)');
+            const onChange = (e) => setSystemPrefersLight(Boolean(e.matches));
+            try { mq.addEventListener('change', onChange); } catch (err) { mq.addListener(onChange); }
+            return () => {
+                try { mq.removeEventListener('change', onChange); } catch (err) { mq.removeListener(onChange); }
+            };
+        }, []);
+        const resolvedTheme = themeMode === 'system' ? (systemPrefersLight ? 'light' : 'dark') : themeMode;
+        const isLightMode = resolvedTheme === 'light';
+        useEffect(() => {
+            try { localStorage.setItem('nsnc_theme_mode', themeMode); } catch (e) {}
+            try {
+                const bg = isLightMode ? '#f3f5f8' : '#000000';
+                document.documentElement.classList.toggle('nsnc-light', isLightMode);
+                document.documentElement.style.background = bg;
+                document.body.style.background = bg;
+            } catch (e) {}
+        }, [themeMode, isLightMode]);
 
         const [showHeader, setShowHeader] = useState(true);
         const [showScrollTop, setShowScrollTop] = useState(false);
@@ -18860,7 +19558,7 @@
                         cat: 'STUDENT NEWS',
                         sourceId: 'nsnc_student',
                         isStudentNews: true,
-                        author: payload.author || 'Y.C',
+                        author: formatAuthorInitials(payload.author || '', ''),
                         rawCategories: payload.tagsRaw || '',
                         tags: normalizeStudentTags(payload.tagsRaw || '')
                     };
@@ -18937,7 +19635,9 @@
                 datePublished: selectedArticle.published_at || new Date().toISOString(),
                 author: {
                     '@type': 'Person',
-                    name: selectedArticle.author || (isNsncArticle(selectedArticle) ? selectedArticle.source : 'NSNC Editorial Desk') || 'NSNC Editorial Desk'
+                    name: selectedArticle.author
+                        ? formatAuthorInitials(selectedArticle.author, selectedArticle.authorEmail || '')
+                        : ((isNsncArticle(selectedArticle) ? selectedArticle.source : 'NSNC Editorial Desk') || 'NSNC Editorial Desk')
                 },
                 publisher: {
                     '@type': 'Organization',
@@ -19710,7 +20410,7 @@
                             cat: 'STUDENT NEWS',
                             sourceId: sourceDef.id,
                             isStudentNews: true,
-                            author: a.author ? String(a.author).trim() : 'Y.C',
+                            author: formatAuthorInitials(a.author || a.authorName || '', a.authorEmail || a.email || ''),
                             authorEmail: a.authorEmail || a.email || '',
                             status: String(a.status || 'PUBLISHED').trim().toUpperCase(),
                             rawCategories: a.categories ?? a.tags ?? '',
@@ -20165,7 +20865,7 @@
 
         return (
             <div
-                className={`phone-frame ${isDesktopAspect ? 'desktop-aspect' : 'mobile-aspect'} ${isAdminLoggedIn ? 'admin-logged-in' : ''} md:max-w-6xl md:mx-auto ${extraRendering ? 'motion-extra extra-rendering' : 'motion-fluid'} ${!animationsEnabled ? 'no-animations' : ''}`}
+                className={`phone-frame ${isDesktopAspect ? 'desktop-aspect' : 'mobile-aspect'} ${isAdminLoggedIn ? 'admin-logged-in' : ''} ${isLightMode ? 'light-mode' : ''} md:max-w-6xl md:mx-auto ${extraRendering ? 'motion-extra extra-rendering' : 'motion-fluid'} ${!animationsEnabled ? 'no-animations' : ''}`}
                 style={isAdminLoggedIn ? { paddingTop: 'var(--admin-bar-h, 40px)' } : undefined}
             >
                 <ContinueReadingMobileModal
@@ -20418,7 +21118,8 @@
                                 className={`fixed inset-0 z-[500] admin-safe-overlay bg-[#0b0c0e] overflow-y-auto no-scrollbar ${isClosingArticle ? 'is-closing' : ''}`}
                             >
                                 {/* Full-Width Sticky Top Header Bar */}
-                                <div className="no-print sticky top-0 z-40 bg-[#0b0c0e]/95 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
+                                <div className="no-print sticky top-0 z-40 bg-[#0b0c0e]/95 backdrop-blur-md border-b border-white/10">
+                                <div className="px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
                                     {/* Left: Exit Article */}
                                     <div className="flex items-center gap-3 shrink-0">
                                         <button
@@ -20498,6 +21199,7 @@
                                         </button>
                                     </div>
                                 </div>
+                                </div>
 
                                 {/* Broadsheet Newspaper Preview Mode */}
                                  {broadsheetPreview ? (
@@ -20531,6 +21233,7 @@
                                                      <h1 className="text-3xl sm:text-[2.35rem] font-extrabold leading-[1.12] tracking-[-0.02em] text-white">
                                                          {selectedArticle.title}
                                                      </h1>
+                                                     <div className="h-[2.5px] w-full rounded-full brand-gradient" />
 
                                                      {/* Student Byline & Hashtags */}
                                                      {isStudentArticle(selectedArticle) && (
@@ -20873,7 +21576,8 @@
                                         )}
                                         <span className="text-[11px] font-mono text-white/45 ml-auto">{readTime}</span>
                                     </div>
-                                    <h1 className="text-[1.65rem] sm:text-3xl font-extrabold mb-4 leading-[1.16] tracking-[-0.02em] text-white">{selectedArticle.title}</h1>
+                                    <h1 className="text-[1.65rem] sm:text-3xl font-extrabold mb-3 leading-[1.16] tracking-[-0.02em] text-white">{selectedArticle.title}</h1>
+                                    <div className="h-[2.5px] w-full rounded-full brand-gradient mb-4" />
 
                                     <div className="py-2.5 mb-5 border-y border-white/10 flex flex-wrap items-center justify-between gap-3">
                                         <div className="min-w-0">
@@ -21427,15 +22131,6 @@
                                                 </button>
                                             ) : null}
                                         </form>
-                                        <button
-                                            type="button"
-                                            onClick={handleRefresh}
-                                            title="Refresh Feeds"
-                                            aria-label="Refresh Feeds"
-                                            className="w-10 h-10 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/10 flex items-center justify-center text-white active:scale-95 transition-all duration-150 cursor-pointer shrink-0"
-                                        >
-                                            <div key={refreshKey} className="w-4 h-4 animate-spin-once">{Icons.refresh}</div>
-                                        </button>
                                         </div>
                                     ) : (
                                         <HeaderActionBar
@@ -21471,9 +22166,10 @@
                                     display: 'grid',
                                     gridTemplateRows: moreMenuOpen ? '1fr' : '0fr',
                                     opacity: moreMenuOpen ? 1 : 0,
-                                    transition: 'grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease'
+                                    transform: moreMenuOpen ? 'translateY(0)' : 'translateY(-6px)',
+                                    transition: 'grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1)'
                                 }}
-                                className={`absolute top-full left-0 right-0 z-50 bg-[#050505] md:bg-[#080808]/95 backdrop-blur-xl shadow-2xl ${
+                                className={`nsnc-more-drawer absolute top-full left-0 right-0 z-50 bg-[#050505] md:bg-[#080808]/95 backdrop-blur-xl shadow-2xl ${
                                     moreMenuOpen ? 'border-t border-b border-white/10 pointer-events-auto h-[calc(100dvh-165px)] md:h-auto' : 'pointer-events-none'
                                 }`}
                             >
@@ -21551,12 +22247,39 @@
                                         </div>
                                     </div>
 
-                                    {/* Legal, App & Community Footer Strip inside More Menu */}
+                                    {/* Legal, Appearance, App & Community Footer Strip inside More Menu */}
                                     <div className="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/55">
-                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
                                             <button type="button" onClick={() => { setMoreMenuOpen(false); setShowTermsModal(true); }} className="text-white/85 hover:text-white underline underline-offset-4 font-semibold cursor-pointer">
                                                 Terms of Service
                                             </button>
+                                            <div
+                                                className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-white/[0.06] border border-white/15"
+                                                role="group"
+                                                aria-label="Appearance Theme"
+                                            >
+                                                {[
+                                                    { id: 'dark', label: 'Dark' },
+                                                    { id: 'light', label: 'Light' },
+                                                    { id: 'system', label: 'System' }
+                                                ].map(opt => {
+                                                    const active = themeMode === opt.id;
+                                                    return (
+                                                        <button
+                                                            key={opt.id}
+                                                            type="button"
+                                                            onClick={() => setThemeMode(opt.id)}
+                                                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                                                                active
+                                                                    ? 'nsnc-theme-active bg-white text-black shadow-sm'
+                                                                    : 'text-white/65 hover:text-white'
+                                                            }`}
+                                                        >
+                                                            {opt.label}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
                                             <button type="button" onClick={(e) => { setMoreMenuOpen(false); handleExternalLink('https://whatsapp.com/channel/0029Vb7Ap2c2ZjCn8ObgKp15', e); }} className="text-white/75 hover:text-white cursor-pointer">
                                                 WhatsApp Channel
                                             </button>
@@ -21661,7 +22384,9 @@
                                             allArticles={allArticles}
                                             launches={launches}
                                             loading={loading}
+                                            isDesktopAspect={isDesktopAspect}
                                             isSaved={isSaved}
+                                            isRead={isRead}
                                             onSelectArticle={selectArticle}
                                             onToggleBookmark={toggleBookmark}
                                             onSelectLaunch={handleSelectLaunch}
@@ -21813,7 +22538,9 @@
                                             allArticles={allArticles}
                                             launches={launches}
                                             loading={loading}
+                                            isDesktopAspect={isDesktopAspect}
                                             isSaved={isSaved}
+                                            isRead={isRead}
                                             onSelectArticle={selectArticle}
                                             onToggleBookmark={toggleBookmark}
                                             onSelectLaunch={handleSelectLaunch}
