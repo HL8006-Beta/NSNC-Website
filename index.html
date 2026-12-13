@@ -14510,7 +14510,7 @@
             const heroUrl = (hasPrimary ? (imagePreview || imageUrlInput.trim()) : (autoPromoted && autoPromoted.url))
                 || 'https://placehold.co/1200x675/111111/ffffff?text=NSNC+STUDENT+NEWS';
             const combinedSummary = composeBodyWithExtraImages(
-                body.trim() || 'Start writing your article body in the Compose / Edit tab to preview how paragraphs and multiple inline images flow in the ABC News-style editorial reader.',
+                body.trim() || 'Start writing your article body in the Compose / Edit tab to preview how paragraphs and multiple inline images flow in the article reader.',
                 previewExtras
             );
             return {
@@ -15582,7 +15582,7 @@
                                                 onClick={() => setPreviewMode('reader')}
                                                 style={previewMode === 'reader' ? bevelBtnPrimary : bevelBtn}
                                             >
-                                                ABC Article Reader
+                                                Article Reader
                                             </button>
                                             <button
                                                 type="button"
