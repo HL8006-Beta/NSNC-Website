@@ -9021,12 +9021,6 @@
                                 </div>
                             )}
 
-                            {article.earlierSimilar && isEarlierArticleWithin7Days(article.earlierSimilar.published_at) && (
-                                <div className="mb-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[10px] font-bold">
-                                    <span>Similar article posted earlier</span>
-                                </div>
-                            )}
-
                             <p className="text-sm text-zinc-400 leading-relaxed line-clamp-3">
                                 {stripInlineImageMarkers(article.summary)}
                             </p>
@@ -9097,11 +9091,6 @@
                     <h3 className={`${compactMobile ? 'text-xs' : 'text-sm'} font-bold text-white leading-snug line-clamp-3 group-hover:text-zinc-200 transition-colors`}>
                         {article.title}
                     </h3>
-                    {article.earlierSimilar && isEarlierArticleWithin7Days(article.earlierSimilar.published_at) && (
-                        <div className="text-[10px] font-bold text-amber-300/90">
-                            Similar article posted earlier
-                        </div>
-                    )}
                 </div>
                 <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-[11px] text-white/60 font-medium pt-0.5">
@@ -9162,11 +9151,6 @@
                         {isStudentArticle(article) && (
                             <div className="mt-1.5">
                                 <StudentBylineBadge article={article} compact={true} />
-                            </div>
-                        )}
-                        {article.earlierSimilar && isEarlierArticleWithin7Days(article.earlierSimilar.published_at) && (
-                            <div className="mt-1 text-[10px] font-bold text-amber-300/90 truncate">
-                                Similar article posted earlier
                             </div>
                         )}
                     </div>
@@ -16746,11 +16730,6 @@
                                 <StudentMetaRow article={article} compact={true} max={3} />
                             </div>
                         )}
-                        {article.earlierSimilar && isEarlierArticleWithin7Days(article.earlierSimilar.published_at) && (
-                            <div className="mt-1 text-[10px] font-bold text-amber-300/90 truncate">
-                                Similar article posted earlier
-                            </div>
-                        )}
                     </div>
                     <button onClick={handleBookmark} className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center transition-all duration-300 ${isSaved ? 'bg-white text-black' : 'text-white/20'}`}>
                         <div className="w-3.5 h-3.5">{Icons.bookmark}</div>
@@ -16777,11 +16756,6 @@
                                 <StudentMetaRow article={article} compact={true} max={2} />
                             </div>
                         )}
-                        {article.earlierSimilar && isEarlierArticleWithin7Days(article.earlierSimilar.published_at) && (
-                            <div className="mt-1.5 text-[9px] font-bold text-amber-300/90 leading-tight">
-                                Similar article posted earlier
-                            </div>
-                        )}
                     </div>
                 </div>
             );
@@ -16805,11 +16779,6 @@
                     {isStudentArticle(article) && (
                         <div className="mb-3 space-y-2">
                             <StudentMetaRow article={article} max={4} />
-                        </div>
-                    )}
-                    {article.earlierSimilar && isEarlierArticleWithin7Days(article.earlierSimilar.published_at) && (
-                        <div className="mb-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[10px] font-bold">
-                            <span>Similar article posted earlier</span>
                         </div>
                     )}
                     <div className="flex items-center gap-4 mt-5 pt-4 border-t border-white/[0.03]">
@@ -21219,30 +21188,6 @@
                                                      </div>
 
                                                      {/* Header Hero Image */}
-                                                     {earlierSimilarInfo && (
-                                                         <div className="my-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 flex flex-wrap items-center justify-between gap-3">
-                                                             <div className="min-w-0 space-y-0.5">
-                                                                 <div className="text-[11px] font-black uppercase tracking-wider text-amber-300">
-                                                                     Similar article posted earlier
-                                                                 </div>
-                                                                 <div className="text-xs text-zinc-200 font-semibold truncate">
-                                                                     {earlierSimilarInfo.title}
-                                                                 </div>
-                                                                 <div className="text-[11px] text-zinc-400 font-mono">
-                                                                     {timeSince(earlierSimilarInfo.published_at)} &bull; {Math.round(earlierSimilarInfo.similarity * 100)}% word match
-                                                                 </div>
-                                                             </div>
-                                                             {earlierSimilarTarget && (
-                                                                 <button
-                                                                     type="button"
-                                                                     onClick={() => selectArticle(earlierSimilarTarget)}
-                                                                     className="px-3.5 py-1.5 rounded-full bg-amber-300 hover:bg-amber-200 text-black text-xs font-black transition-colors cursor-pointer shrink-0"
-                                                                 >
-                                                                     View earlier article
-                                                                 </button>
-                                                             )}
-                                                         </div>
-                                                     )}
                                                      {(selectedArticle.sourceId === 'rfs_incidents' || (typeof selectedArticle.lat === 'number' && typeof selectedArticle.lng === 'number')) && (
                                                          <RfsIncidentDetailCard alert={selectedArticle} onExternalLink={handleExternalLink} />
                                                      )}
@@ -21557,31 +21502,6 @@
                                             </button>
                                         </div>
                                     </div>
-
-                                    {earlierSimilarInfo && (
-                                        <div className="mb-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 space-y-2">
-                                            <div className="text-[11px] font-black uppercase tracking-wider text-amber-300">
-                                                Similar article posted earlier
-                                            </div>
-                                            <div className="text-xs text-zinc-200 font-semibold leading-snug">
-                                                {earlierSimilarInfo.title}
-                                            </div>
-                                            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                                                <span className="text-[11px] text-zinc-400 font-mono">
-                                                    {timeSince(earlierSimilarInfo.published_at)} &bull; {Math.round(earlierSimilarInfo.similarity * 100)}% word match
-                                                </span>
-                                                {earlierSimilarTarget && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => selectArticle(earlierSimilarTarget)}
-                                                        className="px-3 py-1 rounded-full bg-amber-300 text-black text-[11px] font-black cursor-pointer"
-                                                    >
-                                                        View earlier article
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
 
                                     {(selectedArticle.sourceId === 'rfs_incidents' || (typeof selectedArticle.lat === 'number' && typeof selectedArticle.lng === 'number')) && (
                                         <RfsIncidentDetailCard alert={selectedArticle} onExternalLink={handleExternalLink} />
