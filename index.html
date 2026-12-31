@@ -3475,25 +3475,36 @@
         return '/';
     };
 
+    const getCanonicalOrigin = () => (
+        typeof window !== 'undefined' && window.location &&
+        /^https?:\/\//i.test(window.location.origin) &&
+        !window.location.hostname.includes('appassets') &&
+        !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+    ) ? window.location.origin : 'https://nsnc.vercel.app';
+
     const getArticleShareUrl = (article, scrollPos = 0) => {
         if (!article) return (typeof window !== 'undefined' && window.location ? window.location.href : 'https://nsnc.vercel.app/');
         const slug = String(article.slug || '').trim().replace(/^\/+|\/+$/g, '');
         const scrollInt = Math.round(Number(scrollPos) || 0);
         if (slug) {
-            const origin = (typeof window !== 'undefined' && window.location && /^https?:\/\//i.test(window.location.origin) && !window.location.hostname.includes('appassets') && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname))
-                ? window.location.origin
-                : 'https://nsnc.vercel.app';
-            return `${origin}/article/${encodeURIComponent(slug)}${scrollInt > 0 ? `?scroll=${scrollInt}` : ''}`;
+            return `${getCanonicalOrigin()}/article/${encodeURIComponent(slug)}${scrollInt > 0 ? `?scroll=${scrollInt}` : ''}`;
         }
         if (isStudentArticle(article)) {
             return `https://nsnc.vercel.app/api/article?id=${encodeURIComponent(article.id || '')}${scrollInt > 0 ? `&scroll=${scrollInt}` : ''}`;
         }
         if (article.url) return article.url;
-        if (typeof window !== 'undefined' && window.location) {
-            const baseHref = `${window.location.origin}${window.location.pathname}`;
-            return `${baseHref}?article=${encodeURIComponent(article.id || '')}${scrollInt > 0 ? `&scroll=${scrollInt}` : ''}`;
+        return `${getCanonicalOrigin()}/?article=${encodeURIComponent(article.id || '')}${scrollInt > 0 ? `&scroll=${scrollInt}` : ''}`;
+    };
+
+    const getArticleHandoffUrl = (article, scrollPos = 0) => {
+        if (!article) return `${getCanonicalOrigin()}/`;
+        const origin = getCanonicalOrigin();
+        const slug = String(article.slug || '').trim().replace(/^\/+|\/+$/g, '');
+        const scrollInt = Math.round(Number(scrollPos) || 0);
+        if (slug) {
+            return `${origin}/article/${encodeURIComponent(slug)}${scrollInt > 0 ? `?scroll=${scrollInt}` : ''}`;
         }
-        return 'https://nsnc.vercel.app/';
+        return `${origin}/?article=${encodeURIComponent(article.id || '')}${scrollInt > 0 ? `&scroll=${scrollInt}` : ''}`;
     };
 
     const findArticleByRouteToken = (articlesList, { slug = '', idToken = '' } = {}) => {
@@ -5269,36 +5280,69 @@
 
     const QrCodeBox = React.memo(({ url, size = 160, className = '' }) => {
         const containerRef = useRef(null);
+        const [qrStatus, setQrStatus] = useState('loading');
         useEffect(() => {
             const el = containerRef.current;
             if (!el || !url) return;
+            let cancelled = false;
+            setQrStatus('loading');
             const renderQr = () => {
-                if (!containerRef.current) return;
+                if (cancelled || !containerRef.current) return;
                 containerRef.current.innerHTML = '';
-                try {
-                    if (typeof window.QRCode !== 'undefined') {
+                if (typeof window.QRCode === 'undefined') {
+                    setQrStatus('error');
+                    return;
+                }
+                const levels = window.QRCode.CorrectLevel
+                    ? [window.QRCode.CorrectLevel.M, window.QRCode.CorrectLevel.L]
+                    : [0];
+                for (let i = 0; i < levels.length; i++) {
+                    try {
+                        containerRef.current.innerHTML = '';
                         new window.QRCode(containerRef.current, {
                             text: String(url),
                             width: size,
                             height: size,
                             colorDark: '#000000',
                             colorLight: '#ffffff',
-                            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+                            correctLevel: levels[i]
                         });
-                    }
-                } catch (e) {}
+                        setQrStatus('ready');
+                        return;
+                    } catch (e) {}
+                }
+                setQrStatus('error');
             };
             if (typeof window.QRCode !== 'undefined') {
                 renderQr();
             } else if (window.__ensureExternalScript) {
-                window.__ensureExternalScript('qrcode', 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', renderQr);
+                window.__ensureExternalScript('qrcode', 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', () => {
+                    if (typeof window.QRCode !== 'undefined') {
+                        renderQr();
+                    } else {
+                        window.__ensureExternalScript('qrcode-fallback', 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js', renderQr);
+                    }
+                });
             }
+            return () => { cancelled = true; };
         }, [url, size]);
-        return <div ref={containerRef} className={className} />;
+        return (
+            <div style={{ width: size, height: size }} className={`relative flex items-center justify-center ${className}`}>
+                <div ref={containerRef} className="w-full h-full" />
+                {qrStatus !== 'ready' && (
+                    <div className="absolute inset-0 flex items-center justify-center text-[10px] font-mono text-zinc-500 text-center px-2">
+                        {qrStatus === 'error' ? 'QR unavailable — use Copy Link below' : 'Generating QR…'}
+                    </div>
+                )}
+            </div>
+        );
     });
 
     const ContinueReadingMobileModal = ({ isOpen, url, onClose, Icons }) => {
         const [copied, setCopied] = useState(false);
+        useEffect(() => {
+            if (!isOpen) setCopied(false);
+        }, [isOpen, url]);
         if (!isOpen || !url) return null;
         const handleCopy = () => {
             const done = () => {
@@ -5349,7 +5393,10 @@
                         <QrCodeBox url={url} size={192} />
                     </div>
 
-                    <div className="px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-[10px] font-mono text-white/60 truncate">
+                    <div
+                        className="px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-[10px] font-mono text-white/70 break-all select-all max-h-20 overflow-y-auto"
+                        title={url}
+                    >
                         {url}
                     </div>
 
@@ -21489,9 +21536,7 @@
                     const sideWireStories = allArticles
                         .filter(a => a && a.id !== selectedArticle.id && a.title && !topSidebarStories.some(t => t.id === a.id))
                         .slice(0, 5);
-                    const displaySlug = selectedArticle.url
-                        ? String(selectedArticle.url).replace(/^https?:\/\/(www\.)?/, '').slice(0, 48)
-                        : `nsnc.news/article/${String(selectedArticle.title || 'story').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 34)}`;
+                    const displaySlug = String(shareUrl || '').replace(/^https?:\/\//i, '');
 
                     const handleEditCurrentArticle = () => {
                         setArticleToEdit(selectedArticle);
@@ -21502,7 +21547,7 @@
                     if (isDesktopAspect) {
                         const openMobileQrHandoff = () => {
                             const scrollPos = desktopReaderRef.current ? Math.round(desktopReaderRef.current.scrollTop) : 0;
-                            setQrHandoffUrl(getArticleShareUrl(selectedArticle, scrollPos));
+                            setQrHandoffUrl(getArticleHandoffUrl(selectedArticle, scrollPos));
                         };
                         const headerImgCandidate = (() => {
                             if (selectedArticle.image_url && !String(selectedArticle.image_url).includes('placehold.co')) return selectedArticle.image_url;
@@ -21650,7 +21695,7 @@
                                                      {/* Editorial Action Strip */}
                                                      <div className="py-2.5 border-y border-white/10 flex flex-wrap items-center justify-between gap-3">
                                                          <div className="flex items-center gap-2 min-w-0 flex-1">
-                                                             <span className="text-xs text-white/50 font-mono truncate">
+                                                             <span className="text-xs text-white/55 font-mono truncate select-all" title={shareUrl}>
                                                                  {displaySlug}
                                                              </span>
                                                          </div>
